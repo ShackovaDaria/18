@@ -2,15 +2,14 @@
 #include <locale.h>
 
 // Прототипы функций
-void z1_points(float x1, float y1, char n1, float x2, float y2, char n2);
+void z1_points();
 void put_point(float x, float y, char name);
 float dist(float x1, float y1, float x2, float y2);
 void point_quarter(float x, float y, char name);
 
-void z2_time(int hour, int min, int sec, int mday, int mon, int year, int wday, int yday);
-void z2_3_center(char msg[]);
-
-void z3_employees(int count);
+void z2_time();
+void z2_3_center();
+void z3_employees();
 
 int main() {
     setlocale(LC_ALL, "Russian");
@@ -26,26 +25,22 @@ int main() {
         printf("Выбор: ");
 
         if (scanf("%d", &choice) != 1) {
+            printf("Ошибка ввода\n");
             break;
         }
 
         switch (choice) {
             case 1:
-                z1_points(1.0f, 2.0f, 'A', 5.0f, -3.0f, 'B');
+                z1_points();
                 break;
             case 2:
-                // Текущие значения времени и даты (ч, м, с, день, мес 1..12, год, день нед 0..6, день года 1..366)
-                z2_time(20, 18, 0, 13, 12, 2026, 0, 347);
+                z2_time();
                 break;
-            case 3: {
-                char msg[81];
-                printf("Введите сообщение: ");
-                scanf(" %60[^\n]", msg);
-                z2_3_center(msg);
+            case 3:
+                z2_3_center();
                 break;
-            }
             case 4:
-                z3_employees(5);
+                z3_employees();
                 break;
             case 0:
                 printf("Выход\n");
@@ -59,10 +54,13 @@ int main() {
     return 0;
 }
 
-void z1_points(float x1, float y1, char n1, float x2, float y2, char n2) {
-    float ux, uy, uname;
-    float vx, vy, vname;
-    float mx, my;
+void z1_points() {
+    float x1 = 1.0f, y1 = 2.0f;
+    char n1 = 'A';
+    float x2 = 5.0f, y2 = -3.0f;
+    char n2 = 'B';
+    float ux, uy, vx, vy, mx, my;
+    char uname, vname;
 
     printf("Точка 1: ");
     put_point(x1, y1, n1);
@@ -75,12 +73,17 @@ void z1_points(float x1, float y1, char n1, float x2, float y2, char n2) {
     printf("Расстояние: %.2f\n", dist(x1, y1, x2, y2));
 
     printf("Введите имя (1 символ) и координаты x, y первой точки: ");
-    scanf(" %c %f %f", &uname, &ux, &uy);
+    if (scanf(" %c %f %f", &uname, &ux, &uy) != 3) {
+        printf("Ошибка ввода\n");
+        return;
+    }
 
     printf("Введите имя (1 символ) и координаты x, y второй точки: ");
-    scanf(" %c %f %f", &vname, &vx, &vy);
+    if (scanf(" %c %f %f", &vname, &vx, &vy) != 3) {
+        printf("Ошибка ввода\n");
+        return;
+    }
 
-    // Середина отрезка между двумя введёнными точками
     mx = (ux + vx) / 2.0f;
     my = (uy + vy) / 2.0f;
     printf("Середина отрезка: ");
@@ -101,7 +104,6 @@ float dist(float x1, float y1, float x2, float y2) {
     float s = dx * dx + dy * dy;
     float r = 0.0f;
 
-    // Подбор корня без math.h
     while (r * r < s) {
         r = r + 0.001f;
     }
@@ -122,7 +124,10 @@ void point_quarter(float x, float y, char name) {
     }
 }
 
-void z2_time(int hour, int min, int sec, int mday, int mon, int year, int wday, int yday) {
+void z2_time() {
+    int hour = 22, min = 35, sec = 0;
+    int mday = 14, mon = 12, year = 2026;
+    int wday = 1, yday = 348; // wday: 0=вс..6=сб, yday: 1..366
     char *days[7] = {
         "воскресенье", "понедельник", "вторник",
         "среда", "четверг", "пятница", "суббота"
@@ -136,7 +141,8 @@ void z2_time(int hour, int min, int sec, int mday, int mon, int year, int wday, 
         "VII", "VIII", "IX", "X", "XI", "XII"
     };
     int days_in_month[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    int total_days, d_sun, h_sun, cur_min, start_min, end_min, rem_sec;
+    int total_days, days_to_sun, rem_hours, d_sun, h_sun;
+    int cur_min, start_min, end_min, rem_sec;
     char *season;
 
     if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)) {
@@ -147,31 +153,26 @@ void z2_time(int hour, int min, int sec, int mday, int mon, int year, int wday, 
     }
 
     printf("Время: %02d:%02d:%02d\n", hour, min, sec);
-
-    // 1. День недели словами
     printf("1. День недели: %s\n", days[wday]);
-
-    // 2. День, месяц и год через разделитель
     printf("2. Дата: %02d.%02d.%04d\n", mday, mon, year);
-
-    // 3. День (цифра) и месяц (слово)
     printf("3. Дата: %d %s\n", mday, months[mon - 1]);
-
-    // 4. Сегодня N-й день k года
     printf("4. сегодня %d-й день %d года\n", yday, year);
 
-    // 5. До воскресенья k дней и m часов
-    d_sun = (7 - wday) % 7;
-    if (d_sun == 0 && (hour > 0 || min > 0 || sec > 0)) {
-        d_sun = 7;
+    days_to_sun = (7 - wday) % 7;
+    if (days_to_sun == 0 && (hour > 0 || min > 0 || sec > 0)) {
+        days_to_sun = 7;
     }
-    h_sun = d_sun * 24 - hour;
-    if (h_sun < 0) {
-        h_sun = 0;
+    rem_hours = days_to_sun * 24 - hour;
+    if (min > 0 || sec > 0) {
+        rem_hours = rem_hours - 1;
     }
+    if (rem_hours < 0) {
+        rem_hours = 0;
+    }
+    d_sun = rem_hours / 24;
+    h_sun = rem_hours % 24;
     printf("5. до воскресенья %d дней и %d часов\n", d_sun, h_sun);
 
-    // 6. С первой пары (08:00) прошло k часов m минут
     cur_min = hour * 60 + min;
     start_min = 8 * 60;
     if (cur_min >= start_min) {
@@ -181,11 +182,9 @@ void z2_time(int hour, int min, int sec, int mday, int mon, int year, int wday, 
         printf("6. первая пара ещё не началась\n");
     }
 
-    // 7. До Нового года осталось m месяцев и k дней
     printf("7. до Нового года осталось %d месяцев и %d дней\n",
            12 - mon, total_days - yday);
 
-    // 8. До конца пары (95 мин с 08:00 -> 09:35) m минут и s секунд
     end_min = start_min + 95;
     if (cur_min < end_min || (cur_min == end_min && sec == 0)) {
         rem_sec = (end_min - cur_min) * 60 - sec;
@@ -197,14 +196,10 @@ void z2_time(int hour, int min, int sec, int mday, int mon, int year, int wday, 
         printf("8. первая пара уже закончилась\n");
     }
 
-    // 9. До конца месяца d дней, до конца года m месяцев
     printf("9. до конца месяца %d дней, до конца года %d месяцев\n",
            days_in_month[mon - 1] - mday, 12 - mon);
-
-    // 10. Месяц (римская цифра) и год (число)
     printf("10. Месяц и год: %s %d\n", roman[mon - 1], year);
 
-    // 11. Время года и две последние цифры года
     if (mon == 12 || mon == 1 || mon == 2) {
         season = "Зима";
     } else if (mon >= 3 && mon <= 5) {
@@ -217,10 +212,17 @@ void z2_time(int hour, int min, int sec, int mday, int mon, int year, int wday, 
     printf("11. %s, год: %02d\n", season, year % 100);
 }
 
-void z2_3_center(char msg[]) {
+void z2_3_center() {
+    char msg[81];
     char line[82];
     int len = 0;
     int left, right, i, box_left;
+
+    printf("Введите сообщение (до 60 символов): ");
+    if (scanf(" %60[^\n]", msg) != 1) {
+        printf("Ошибка ввода\n");
+        return;
+    }
 
     while (msg[len] != '\0') {
         len++;
@@ -232,7 +234,6 @@ void z2_3_center(char msg[]) {
     left = (80 - len) / 2;
     right = 80 - len - left;
 
-    // Заполняем строку шириной 80 символов с '*' по краям
     for (i = 0; i < left; i++) {
         line[i] = '*';
     }
@@ -247,7 +248,6 @@ void z2_3_center(char msg[]) {
     sprintf(line, "%s", line);
     printf("\n%s\n\n", line);
 
-    // Окно шириной 10 символов по центру строки 80 символов
     box_left = (80 - 10) / 2;
     for (i = 0; i < box_left; i++) {
         printf(" ");
@@ -265,23 +265,19 @@ void z2_3_center(char msg[]) {
     printf("+--------+\n");
 }
 
-void z3_employees(int count) {
-    char surname[10][50];
-    char name[10][50];
-    char patronymic[10][50];
-    char position[10][50];
-    float salary[10];
-    int day[10];
-    int month[10];
-    int year[10];
+void z3_employees() {
+    char surname[5][50];
+    char name[5][50];
+    char patronymic[5][50];
+    char position[5][50];
+    float salary[5];
+    int day[5];
+    int month[5];
+    int year[5];
     int i, found = 0;
 
-    if (count > 10) {
-        count = 10;
-    }
-
-    printf("Введите данные о %d сотрудниках:\n", count);
-    for (i = 0; i < count; i++) {
+    printf("Введите данные о 5 сотрудниках:\n");
+    for (i = 0; i < 5; i++) {
         printf("\nСотрудник %d:\n", i + 1);
         printf("Фамилия: ");
         scanf("%49s", surname[i]);
@@ -298,7 +294,7 @@ void z3_employees(int count) {
     }
 
     printf("\nСотрудники, родившиеся в мае:\n");
-    for (i = 0; i < count; i++) {
+    for (i = 0; i < 5; i++) {
         if (month[i] == 5) {
             printf("%s %s %s | %s | %.2f | %02d.%02d.%04d\n",
                    surname[i], name[i], patronymic[i],
